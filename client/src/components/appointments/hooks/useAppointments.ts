@@ -10,6 +10,12 @@ import { queryKeys } from "@/react-query/constants";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getAvailableAppointments } from "../utils";
 
+// for useQuery and prefetchQuery
+const commomQueryOptions = {
+  staleTime: 0,
+  gcTime: 300000, // 5 minutes
+};
+
 // for useQuery call
 async function getAppointments(
   year: string,
@@ -74,6 +80,7 @@ export function useAppointments() {
         nextMonthYear.month,
       ],
       queryFn: () => getAppointments(nextMonthYear.year, nextMonthYear.month),
+      ...commomQueryOptions,
     });
   }, [queryClient, monthYear]);
 
@@ -88,6 +95,9 @@ export function useAppointments() {
     queryKey: [queryKeys.appointments, monthYear.year, monthYear.month],
     queryFn: () => getAppointments(monthYear.year, monthYear.month),
     select: selectFn,
+    refetchOnWindowFocus: true,
+    refetchInterval: 60000, // every minute
+    ...commomQueryOptions,
   });
 
   return { appointments, monthYear, updateMonthYear, showAll, setShowAll };

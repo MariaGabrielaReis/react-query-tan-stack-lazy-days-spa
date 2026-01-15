@@ -21,8 +21,8 @@ function errorHandler(errorMsg: string) {
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 60000, // 10 minutes
-      gcTime: 90000, // 15 minutes (doesn't make sense for staleTime to exceed gcTime)
+      staleTime: 600000, // 10 minutes
+      gcTime: 900000, // 15 minutes (doesn't make sense for staleTime to exceed gcTime)
       refetchOnWindowFocus: false,
     },
   },
