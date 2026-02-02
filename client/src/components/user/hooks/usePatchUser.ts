@@ -3,11 +3,12 @@ import jsonpatch from "fast-json-patch";
 import type { User } from "@shared/types";
 
 import { toast } from "@/components/app/toast";
-import { useMutation } from "@tanstack/react-query";
+import { queryKeys } from "@/react-query/constants";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { axiosInstance, getJWTHeader } from "../../../axiosInstance";
 import { useUser } from "./useUser";
 
-const MUTATION_KEY = "patch-user";
+export const MUTATION_KEY = "patch-user";
 
 // for when we need a server function
 async function patchUserOnServer(
@@ -29,13 +30,17 @@ async function patchUserOnServer(
 
 export function usePatchUser() {
   const { user, updateUser } = useUser();
+  const queryClient = useQueryClient();
 
   const { mutate: patchUser } = useMutation({
     mutationKey: [MUTATION_KEY],
     mutationFn: (newData: User) => patchUserOnServer(newData, user),
-    onSuccess: (userData: User | null) => {
+    onSuccess: () => {
       toast({ title: "User updated!", status: "success" });
-      updateUser(userData);
+    },
+    onSettled: () => {
+      // return promise to maintain 'inProgress' status until query invalidation is complete
+      return queryClient.invalidateQueries({ queryKey: [queryKeys.user] });
     },
   });
 
